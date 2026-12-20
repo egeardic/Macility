@@ -78,7 +78,7 @@ See the [user guide](docs/user-guide.md) for setup, permissions and troubleshoot
 
 ### Updating Macility
 
-Open **Settings → Software Updates → Check for Updates**. When a compatible new release is available, download it, quit Macility and replace your existing app with the extracted version. Your local settings and preferences are preserved.
+Open **Settings → Software Updates → Check for Updates**. When a compatible new release is available, select **Install Update** to download, verify, replace and relaunch Macility automatically. Your local settings and preferences are preserved.
 
 ## Roadmap
 

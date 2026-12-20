@@ -6,6 +6,8 @@ import re
 from PySide6.QtCore import Property, QDateTime, QLocale, QObject, QUrl, Signal, Slot
 from PySide6.QtNetwork import QNetworkAccessManager, QNetworkReply, QNetworkRequest
 
+from .installer import ReleaseInstaller
+
 REPOSITORY = "egeardic/Macility"
 RELEASE_API = f"https://api.github.com/repos/{REPOSITORY}/releases/latest"
 RELEASE_URL = f"https://github.com/{REPOSITORY}/releases"
@@ -25,6 +27,8 @@ class UpdateChecker(QObject):
         self.current_version = version_parts(current_version)
         self.manager = QNetworkAccessManager(self)
         self.manager.finished.connect(self.finish)
+        self.installer = ReleaseInstaller(self)
+        self.installer.finished.connect(self.install_failed)
         self.checking = False
         self.message = "Check GitHub for a newer version of Macility."
         self.last_check = "Never checked"
@@ -54,6 +58,24 @@ class UpdateChecker(QObject):
     @Property(str, constant=True)
     def releasesUrl(self):
         return RELEASE_URL
+
+    @Property(bool, constant=True)
+    def canInstall(self):
+        return self.installer.bundle is not None
+
+    @Slot()
+    def install(self):
+        if self.checking or not self.download_url or not self.canInstall:
+            return
+        self.checking = True
+        self.message = "Downloading and verifying update… Macility will restart when ready."
+        self.changed.emit()
+        self.installer.start(self.download_url, self.latest_version)
+
+    def install_failed(self, message):
+        self.checking = False
+        self.message = message
+        self.changed.emit()
 
     @Slot()
     def check(self):
@@ -105,6 +127,7 @@ class UpdateChecker(QObject):
             return
 
         version = tag.removeprefix("v")
+        self.latest_version = version
         archive = f"Macility-{version}-{platform.machine()}.zip"
         notes = release["body"]
         if notes is not None and not isinstance(notes, str):

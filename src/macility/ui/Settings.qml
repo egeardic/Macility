@@ -145,8 +145,12 @@ ScrollView {
                     Button {
                         objectName: "downloadUpdate"
                         visible: updates.downloadUrl.length > 0
-                        text: "Download Update"
-                        onClicked: Qt.openUrlExternally(updates.downloadUrl)
+                        enabled: !updates.busy
+                        text: updates.canInstall ? "Install Update" : "Download Update"
+                        onClicked: {
+                            if (updates.canInstall) updates.install()
+                            else Qt.openUrlExternally(updates.downloadUrl)
+                        }
                     }
                     Button {
                         text: "View Releases"
@@ -156,7 +160,9 @@ ScrollView {
                 Label {
                     Layout.fillWidth: true
                     visible: updates.downloadUrl.length > 0
-                    text: "Quit Macility, extract the downloaded ZIP and replace your existing app. Your settings are kept."
+                    text: updates.canInstall
+                          ? "Macility will download the update and restart automatically. Your settings are kept."
+                          : "Development installations can be updated via Git and restarted."
                     wrapMode: Text.Wrap
                     opacity: 0.7
                 }

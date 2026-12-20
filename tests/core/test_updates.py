@@ -119,3 +119,22 @@ def test_invalid_json(checker):
     reply.readAll.return_value = b"invalid json"
     checker.finish(reply)
     assert checker.status == "Could not read the latest release information."
+
+
+def test_install(checker):
+    checker.installer.bundle = None
+    checker.installer.start = Mock()
+    checker.install()
+    checker.download_url = "https://example.com/update.zip"
+    checker.latest_version = "0.1.10"
+    checker.install()
+    assert not checker.canInstall
+    checker.installer.bundle = Mock()
+    assert checker.canInstall
+    checker.install()
+    assert checker.busy
+    checker.install()
+    checker.installer.start.assert_called_once_with(checker.download_url, "0.1.10")
+    checker.installer.finished.emit("Failed")
+    assert not checker.busy
+    assert checker.status == "Failed"

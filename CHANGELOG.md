@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.1.10 (unreleased)
+
+- Install compatible release updates in-app and restart automatically.
+
 ## 0.1.9 (unreleased)
 
 - Show when the most recent update check completed and distinguish failed attempts from successful checks.
