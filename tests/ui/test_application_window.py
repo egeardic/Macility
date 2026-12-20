@@ -1,7 +1,10 @@
+import json
+import platform
 from pathlib import Path
 from unittest.mock import Mock
 
 from PySide6.QtCore import QMetaObject, QObject, QUrl
+from PySide6.QtNetwork import QNetworkReply
 from PySide6.QtQml import QQmlApplicationEngine
 from PySide6.QtQuick import QQuickWindow
 from shiboken6 import delete
@@ -29,12 +32,12 @@ def test_window_and_login_setting(qt_app, tmp_path):
     startup = LoginStartup(tmp_path / "login.plist", ["macility"])
     settings = AppSettings(tmp_path / "app.json", qt_app.styleHints())
     diagnostics = Diagnostics(tmp_path / "logs")
-    updates = UpdateChecker("0.1.0")
+    updates = UpdateChecker("0.1.6")
     updates.manager = Mock()
     engine = QQmlApplicationEngine()
     engine.rootContext().setContextProperty("registry", registry)
     engine.rootContext().setContextProperty("startup", startup)
-    engine.rootContext().setContextProperty("appVersion", "0.1.0")
+    engine.rootContext().setContextProperty("appVersion", "0.1.6")
     engine.rootContext().setContextProperty("appSettings", settings)
     engine.rootContext().setContextProperty("diagnostics", diagnostics)
     engine.rootContext().setContextProperty("updates", updates)
@@ -59,6 +62,20 @@ def test_window_and_login_setting(qt_app, tmp_path):
         assert not check.property("enabled")
         updates.manager.get.assert_called_once()
         assert window.findChild(QObject, "updateStatus").property("text") == updates.status
+        reply = Mock()
+        reply.attribute.return_value = 200
+        reply.error.return_value = QNetworkReply.NetworkError.NoError
+        reply.readAll.return_value = json.dumps({
+            "tag_name": "v0.1.7", "body": "Local release notes",
+            "assets": [{"name": f"Macility-0.1.7-{platform.machine()}.zip"}],
+        }).encode()
+        updates.finish(reply)
+        assert check.property("enabled")
+        assert window.findChild(QObject, "updateStatus").property("text") == (
+            "Macility 0.1.7 is available."
+        )
+        window.show()
+        assert window.findChild(QObject, "downloadUpdate").property("visible")
         login = window.findChild(QObject, "loginStartup")
         assert login is not None
         startup.setEnabled(True)

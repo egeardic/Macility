@@ -88,6 +88,8 @@ def test_rate_limit(checker, status, remaining, limited):
     reply.rawHeader.return_value = remaining
     checker.finish(reply)
     assert ("limit has been reached" in checker.status) == limited
+    if status == 403:
+        reply.rawHeader.assert_called_once_with("X-RateLimit-Remaining")
 
 
 @pytest.mark.parametrize("data", [

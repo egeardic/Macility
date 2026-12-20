@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.1.8 (unreleased)
+
+- Correct GitHub update-check rate-limit handling on PySide6 and verify the update download state in the settings UI.
+
 ## 0.1.7 (unreleased)
 
 - Check for published updates in Settings, show release notes and download the matching macOS build from GitHub.

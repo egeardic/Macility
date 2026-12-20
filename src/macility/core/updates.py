@@ -71,7 +71,7 @@ class UpdateChecker(QObject):
             if status == 404:
                 self.message = "No published release is available yet."
             elif status == 429 or (status == 403 and
-                                   bytes(reply.rawHeader(b"X-RateLimit-Remaining")) == b"0"):
+                                   bytes(reply.rawHeader("X-RateLimit-Remaining")) == b"0"):
                 self.message = "GitHub's update check limit has been reached. Try again later or view releases."
             elif reply.error() != QNetworkReply.NetworkError.NoError:
                 self.message = f"Could not check for updates: {reply.errorString()}"

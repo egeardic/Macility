@@ -1,4 +1,6 @@
 import runpy
+import tomllib
+from pathlib import Path
 from unittest.mock import Mock
 
 import pytest
@@ -7,7 +9,9 @@ from macility import main
 
 
 def test_application_version(monkeypatch):
-    assert main.application_version() == "0.1.7"
+    project = Path(__file__).resolve().parents[2] / "pyproject.toml"
+    expected = tomllib.loads(project.read_text())["project"]["version"]
+    assert main.application_version() == expected
     monkeypatch.setattr(main.Path, "is_file", lambda _: False)
     monkeypatch.setattr(main, "version", lambda _: "0.1.4")
     assert main.application_version() == "0.1.4"
