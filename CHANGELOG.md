@@ -1,0 +1,43 @@
+# Changelog
+
+## 0.1.7 (unreleased)
+
+- Check for published updates in Settings, show release notes and download the matching macOS build from GitHub.
+- Adopt the PolyForm Noncommercial License 1.0.0 and reorganize the README and user documentation.
+
+## 0.1.6 (unreleased)
+
+- Replace the Macility logo with the updated light-background artwork.
+
+## 0.1.5 (unreleased)
+
+- Add the Macility logo to the README, application sidebar, menu bar and macOS app bundles.
+
+## 0.1.4 (unreleased)
+
+- Use the current macOS name for the Accessibility permission pane and explain stale grants.
+
+## 0.1.3 (unreleased)
+
+- Request Accessibility permission for the currently running Macility process.
+
+## 0.1.2 (unreleased)
+
+- Correct the permission preflight for the System Events keystroke command.
+- Wait for System Events to finish starting and report Accessibility independently.
+
+## 0.1.1 (unreleased)
+
+- Use equal-width cards in the two-column tool catalogue.
+
+## 0.1.0 (unreleased)
+
+- Modular macOS application with an independent Lid Automation controller.
+- Live lid angle, automatic settings persistence, permission preflight, dry run,
+  and configurable locking behavior.
+- Menu bar monitoring and optional login startup.
+- Category-based tool catalogue with planned features identified.
+- System, light and dark appearance settings and rotating local diagnostics.
+- Automated coverage and lint checks, plus development and release build scripts.
+
+Hardware locking and login startup still require verification on supported Macs.

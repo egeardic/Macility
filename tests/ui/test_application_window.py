@@ -1,0 +1,79 @@
+from pathlib import Path
+from unittest.mock import Mock
+
+from PySide6.QtCore import QMetaObject, QObject, QUrl
+from PySide6.QtQml import QQmlApplicationEngine
+from PySide6.QtQuick import QQuickWindow
+from shiboken6 import delete
+
+from macility.core.diagnostics import Diagnostics
+from macility.core.modules import ModuleRegistry, discover
+from macility.core.settings import AppSettings
+from macility.core.startup import LoginStartup
+from macility.core.updates import UpdateChecker
+from macility.main import verify_views
+
+
+def visual_child(item, name):
+    if item.objectName() == name:
+        return item
+    for child in item.childItems():
+        match = visual_child(child, name)
+        if match is not None:
+            return match
+    return None
+
+
+def test_window_and_login_setting(qt_app, tmp_path):
+    registry = ModuleRegistry(discover(), tmp_path)
+    startup = LoginStartup(tmp_path / "login.plist", ["macility"])
+    settings = AppSettings(tmp_path / "app.json", qt_app.styleHints())
+    diagnostics = Diagnostics(tmp_path / "logs")
+    updates = UpdateChecker("0.1.0")
+    updates.manager = Mock()
+    engine = QQmlApplicationEngine()
+    engine.rootContext().setContextProperty("registry", registry)
+    engine.rootContext().setContextProperty("startup", startup)
+    engine.rootContext().setContextProperty("appVersion", "0.1.0")
+    engine.rootContext().setContextProperty("appSettings", settings)
+    engine.rootContext().setContextProperty("diagnostics", diagnostics)
+    engine.rootContext().setContextProperty("updates", updates)
+    qml = Path(__file__).parents[2] / "src/macility/ui/Main.qml"
+    engine.load(QUrl.fromLocalFile(str(qml)))
+    try:
+        window = engine.rootObjects()[0]
+        assert window.property("page") == "catalogue"
+        assert isinstance(window, QQuickWindow)
+        assert window.findChild(QObject, "applicationLogo").property("ready")
+        category = visual_child(window.contentItem(), "category-System")
+        assert QMetaObject.invokeMethod(category, "clicked")
+        assert window.property("category") == "System"
+        module = visual_child(window.contentItem(), "moduleNavigationItem")
+        assert QMetaObject.invokeMethod(module, "clicked")
+        assert window.findChild(QObject, "thresholdEditor") is not None
+        assert QMetaObject.invokeMethod(window.findChild(QObject, "settingsNavigation"), "clicked")
+        assert window.findChild(QObject, "appearanceEditor") is not None
+        check = window.findChild(QObject, "checkForUpdates")
+        assert check.property("enabled")
+        assert QMetaObject.invokeMethod(check, "clicked")
+        assert not check.property("enabled")
+        updates.manager.get.assert_called_once()
+        assert window.findChild(QObject, "updateStatus").property("text") == updates.status
+        login = window.findChild(QObject, "loginStartup")
+        assert login is not None
+        startup.setEnabled(True)
+        assert login.property("checked")
+        startup.setEnabled(False)
+        assert not login.property("checked")
+        assert QMetaObject.invokeMethod(window.findChild(QObject, "diagnosticsNavigation"), "clicked")
+        assert window.findChild(QObject, "diagnosticLog") is not None
+        assert verify_views(window, registry) == 0
+        window.setProperty("keepRunning", True)
+        window.show()
+        window.close()
+        assert not window.isVisible()
+        assert not registry.controller.running
+    finally:
+        registry.shutdown()
+        delete(engine)
+        diagnostics.close()

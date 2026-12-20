@@ -1,0 +1,30 @@
+[build-system]
+requires = ["setuptools>=77"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "macility"
+version = "0.1.7"
+description = "Local-first collection of independent macOS utilities"
+readme = "README.md"
+license = "PolyForm-Noncommercial-1.0.0"
+license-files = ["LICENSE"]
+requires-python = ">=3.11"
+dependencies = ["PySide6>=6.8,<7", "pybooklid==1.0.0"]
+
+[project.optional-dependencies]
+dev = ["pytest", "pytest-cov", "ruff"]
+release = ["PyInstaller>=6,<7"]
+
+[project.scripts]
+macility = "macility.main:main"
+
+[tool.setuptools.package-data]
+macility = ["assets/*.png", "ui/*.qml", "modules/*/*.qml"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "--cov=macility --cov-branch --cov-report=term-missing --cov-fail-under=100"
+
+[tool.ruff]
+line-length = 100

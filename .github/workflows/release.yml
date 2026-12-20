@@ -1,0 +1,30 @@
+name: Build macOS release
+
+on:
+  workflow_dispatch:
+  push:
+    tags: ["v*"]
+
+permissions:
+  contents: read
+
+jobs:
+  package:
+    runs-on: macos-15
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.12"
+      - run: python -m venv .venv
+      - run: .venv/bin/python -m pip install -e '.[dev,release]'
+      - run: .venv/bin/python -m pytest
+        env:
+          QT_QPA_PLATFORM: offscreen
+      - run: ./scripts/build-release.sh
+      - uses: actions/upload-artifact@v7
+        with:
+          name: Macility-macOS
+          path: dist/release/*.zip
+          if-no-files-found: error
+          archive: false

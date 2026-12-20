@@ -1,0 +1,108 @@
+import json
+from unittest.mock import Mock
+
+import pytest
+from PySide6.QtNetwork import QNetworkReply, QNetworkRequest
+
+from macility.core import updates
+
+
+@pytest.fixture
+def checker(qt_app, monkeypatch):
+    monkeypatch.setattr(updates.platform, "machine", lambda: "arm64")
+    monkeypatch.setattr(updates, "QNetworkAccessManager", Mock())
+    return updates.UpdateChecker("0.1.7")
+
+
+def response(data, status=200, error=QNetworkReply.NetworkError.NoError):
+    reply = Mock()
+    reply.attribute.return_value = status
+    reply.error.return_value = error
+    reply.errorString.return_value = "Network unavailable"
+    reply.readAll.return_value = json.dumps(data).encode()
+    return reply
+
+
+def test_check_and_download(checker):
+    assert not checker.busy
+    assert not checker.downloadUrl
+    assert checker.releasesUrl == updates.RELEASE_URL
+    checker.check()
+    checker.check()
+    assert checker.busy
+    checker.manager.get.assert_called_once()
+    request = checker.manager.get.call_args.args[0]
+    assert request.url().toString() == updates.RELEASE_API
+    assert request.transferTimeout() == 15000
+    reply = response({
+        "tag_name": "v0.1.10", "body": "New features", "assets": [
+            {"name": "Macility-0.1.10-x86_64.zip"},
+            {"name": "Macility-0.1.10-arm64.zip"},
+        ],
+    })
+    checker.finish(reply)
+    reply.deleteLater.assert_called_once()
+    assert not checker.busy
+    assert checker.notes == "New features"
+    assert checker.status == "Macility 0.1.10 is available."
+    assert checker.downloadUrl == (
+        f"{updates.RELEASE_URL}/download/v0.1.10/Macility-0.1.10-arm64.zip"
+    )
+    checker.check()
+    assert not checker.downloadUrl and not checker.notes
+
+
+@pytest.mark.parametrize("tag", ["v0.1.7", "v0.1.6"])
+def test_current_or_older(checker, tag):
+    checker.finish(response({"tag_name": tag}))
+    assert checker.status == "You are up to date."
+    assert not checker.downloadUrl
+
+
+def test_no_compatible_build(checker):
+    checker.finish(response({"tag_name": "0.2.0", "body": None, "assets": []}))
+    assert "no build for this Mac" in checker.status
+    assert checker.notes == "No release notes provided."
+    assert not checker.downloadUrl
+
+
+@pytest.mark.parametrize("status,error,message", [
+    (404, QNetworkReply.NetworkError.ContentNotFoundError, "No published release is available yet."),
+    (None, QNetworkReply.NetworkError.TimeoutError,
+     "Could not check for updates: Network unavailable"),
+])
+def test_network_errors(checker, status, error, message):
+    checker.check()
+    reply = response({}, status, error)
+    checker.finish(reply)
+    assert not checker.busy
+    assert checker.status == message
+    reply.attribute.assert_called_once_with(QNetworkRequest.Attribute.HttpStatusCodeAttribute)
+
+
+@pytest.mark.parametrize("status,remaining,limited", [
+    (403, b"0", True), (403, b"20", False), (429, b"", True),
+])
+def test_rate_limit(checker, status, remaining, limited):
+    reply = response({}, status, QNetworkReply.NetworkError.ContentAccessDenied)
+    reply.rawHeader.return_value = remaining
+    checker.finish(reply)
+    assert ("limit has been reached" in checker.status) == limited
+
+
+@pytest.mark.parametrize("data", [
+    {}, {"tag_name": "v1.0.0-beta"}, {"tag_name": 123},
+    {"tag_name": "v1.0.0", "body": 123, "assets": []},
+    {"tag_name": "v1.0.0", "body": "", "assets": None},
+])
+def test_invalid_release(checker, data):
+    checker.finish(response(data))
+    assert checker.status == "Could not read the latest release information."
+    assert not checker.downloadUrl
+
+
+def test_invalid_json(checker):
+    reply = response({})
+    reply.readAll.return_value = b"invalid json"
+    checker.finish(reply)
+    assert checker.status == "Could not read the latest release information."

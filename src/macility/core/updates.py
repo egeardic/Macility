@@ -1,0 +1,105 @@
+"""On-demand checks for published Macility releases."""
+import json
+import platform
+import re
+
+from PySide6.QtCore import Property, QObject, QUrl, Signal, Slot
+from PySide6.QtNetwork import QNetworkAccessManager, QNetworkReply, QNetworkRequest
+
+REPOSITORY = "egeardic/Macility"
+RELEASE_API = f"https://api.github.com/repos/{REPOSITORY}/releases/latest"
+RELEASE_URL = f"https://github.com/{REPOSITORY}/releases"
+
+
+def version_parts(value):
+    if not isinstance(value, str) or not re.fullmatch(r"v?[0-9]+\.[0-9]+\.[0-9]+", value):
+        raise ValueError("Expected a three-part release version")
+    return tuple(map(int, value.removeprefix("v").split(".")))
+
+
+class UpdateChecker(QObject):
+    changed = Signal()
+
+    def __init__(self, current_version):
+        super().__init__()
+        self.current_version = version_parts(current_version)
+        self.manager = QNetworkAccessManager(self)
+        self.manager.finished.connect(self.finish)
+        self.checking = False
+        self.message = "Check GitHub for a newer version of Macility."
+        self.release_notes = ""
+        self.download_url = ""
+
+    @Property(bool, notify=changed)
+    def busy(self):
+        return self.checking
+
+    @Property(str, notify=changed)
+    def status(self):
+        return self.message
+
+    @Property(str, notify=changed)
+    def notes(self):
+        return self.release_notes
+
+    @Property(str, notify=changed)
+    def downloadUrl(self):
+        return self.download_url
+
+    @Property(str, constant=True)
+    def releasesUrl(self):
+        return RELEASE_URL
+
+    @Slot()
+    def check(self):
+        if self.checking:
+            return
+        self.checking = True
+        self.message = "Checking for updates…"
+        self.release_notes = ""
+        self.download_url = ""
+        request = QNetworkRequest(QUrl(RELEASE_API))
+        request.setRawHeader(b"Accept", b"application/vnd.github+json")
+        request.setRawHeader(b"User-Agent", b"Macility")
+        request.setTransferTimeout(15000)
+        self.manager.get(request)
+        self.changed.emit()
+
+    def finish(self, reply):
+        try:
+            status = reply.attribute(QNetworkRequest.Attribute.HttpStatusCodeAttribute)
+            if status == 404:
+                self.message = "No published release is available yet."
+            elif status == 429 or (status == 403 and
+                                   bytes(reply.rawHeader(b"X-RateLimit-Remaining")) == b"0"):
+                self.message = "GitHub's update check limit has been reached. Try again later or view releases."
+            elif reply.error() != QNetworkReply.NetworkError.NoError:
+                self.message = f"Could not check for updates: {reply.errorString()}"
+            else:
+                self.read_release(json.loads(bytes(reply.readAll())))
+        except (ValueError, TypeError, KeyError, AttributeError):
+            self.message = "Could not read the latest release information."
+        finally:
+            self.checking = False
+            reply.deleteLater()
+            self.changed.emit()
+
+    def read_release(self, release):
+        tag = release["tag_name"]
+        latest = version_parts(tag)
+        if latest <= self.current_version:
+            self.message = "You are up to date."
+            return
+
+        version = tag.removeprefix("v")
+        archive = f"Macility-{version}-{platform.machine()}.zip"
+        notes = release["body"]
+        if notes is not None and not isinstance(notes, str):
+            raise ValueError("Invalid release notes")
+        available = any(asset["name"] == archive for asset in release["assets"])
+        self.release_notes = notes or "No release notes provided."
+        if available:
+            self.message = f"Macility {version} is available."
+            self.download_url = f"{RELEASE_URL}/download/{tag}/{archive}"
+        else:
+            self.message = f"Macility {version} is available, but there is no build for this Mac."

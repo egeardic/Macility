@@ -1,0 +1,6 @@
+{
+  "threshold": 45,
+  "hysteresis": 5,
+  "interval": 1,
+  "dry_run": false
+}
