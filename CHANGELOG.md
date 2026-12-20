@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.1.9 (unreleased)
+
+- Show when the most recent update check completed and distinguish failed attempts from successful checks.
+
 ## 0.1.8 (unreleased)
 
 - Correct GitHub update-check rate-limit handling on PySide6 and verify the update download state in the settings UI.

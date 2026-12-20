@@ -2,6 +2,7 @@ import json
 from unittest.mock import Mock
 
 import pytest
+from PySide6.QtCore import QDateTime, QLocale
 from PySide6.QtNetwork import QNetworkReply, QNetworkRequest
 
 from macility.core import updates
@@ -23,9 +24,13 @@ def response(data, status=200, error=QNetworkReply.NetworkError.NoError):
     return reply
 
 
-def test_check_and_download(checker):
+def test_check_and_download(checker, monkeypatch):
+    now = QDateTime.fromString("2026-12-20 16:30:00", "yyyy-MM-dd HH:mm:ss")
+    monkeypatch.setattr(updates, "QDateTime", Mock(currentDateTime=lambda: now))
+    timestamp = QLocale().toString(now, QLocale.FormatType.ShortFormat)
     assert not checker.busy
     assert not checker.downloadUrl
+    assert checker.lastCheck == "Never checked"
     assert checker.releasesUrl == updates.RELEASE_URL
     checker.check()
     checker.check()
@@ -45,11 +50,13 @@ def test_check_and_download(checker):
     assert not checker.busy
     assert checker.notes == "New features"
     assert checker.status == "Macility 0.1.10 is available."
+    assert checker.lastCheck == f"Last checked · {timestamp}"
     assert checker.downloadUrl == (
         f"{updates.RELEASE_URL}/download/v0.1.10/Macility-0.1.10-arm64.zip"
     )
     checker.check()
     assert not checker.downloadUrl and not checker.notes
+    assert checker.lastCheck == f"Last checked · {timestamp}"
 
 
 @pytest.mark.parametrize("tag", ["v0.1.7", "v0.1.6"])
@@ -77,6 +84,8 @@ def test_network_errors(checker, status, error, message):
     checker.finish(reply)
     assert not checker.busy
     assert checker.status == message
+    label = "Last checked" if status == 404 else "Last attempt failed"
+    assert checker.lastCheck.startswith(f"{label} · ")
     reply.attribute.assert_called_once_with(QNetworkRequest.Attribute.HttpStatusCodeAttribute)
 
 
@@ -88,6 +97,7 @@ def test_rate_limit(checker, status, remaining, limited):
     reply.rawHeader.return_value = remaining
     checker.finish(reply)
     assert ("limit has been reached" in checker.status) == limited
+    assert checker.lastCheck.startswith("Last attempt failed · ")
     if status == 403:
         reply.rawHeader.assert_called_once_with("X-RateLimit-Remaining")
 
@@ -100,6 +110,7 @@ def test_rate_limit(checker, status, remaining, limited):
 def test_invalid_release(checker, data):
     checker.finish(response(data))
     assert checker.status == "Could not read the latest release information."
+    assert checker.lastCheck.startswith("Last attempt failed · ")
     assert not checker.downloadUrl
 
 

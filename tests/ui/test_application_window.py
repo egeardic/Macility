@@ -57,6 +57,8 @@ def test_window_and_login_setting(qt_app, tmp_path):
         assert QMetaObject.invokeMethod(window.findChild(QObject, "settingsNavigation"), "clicked")
         assert window.findChild(QObject, "appearanceEditor") is not None
         check = window.findChild(QObject, "checkForUpdates")
+        last_check = window.findChild(QObject, "lastUpdateCheck")
+        assert last_check.property("text") == "Never checked"
         assert check.property("enabled")
         assert QMetaObject.invokeMethod(check, "clicked")
         assert not check.property("enabled")
@@ -71,6 +73,7 @@ def test_window_and_login_setting(qt_app, tmp_path):
         }).encode()
         updates.finish(reply)
         assert check.property("enabled")
+        assert last_check.property("text").startswith("Last checked · ")
         assert window.findChild(QObject, "updateStatus").property("text") == (
             "Macility 0.1.7 is available."
         )

@@ -3,7 +3,7 @@ import json
 import platform
 import re
 
-from PySide6.QtCore import Property, QObject, QUrl, Signal, Slot
+from PySide6.QtCore import Property, QDateTime, QLocale, QObject, QUrl, Signal, Slot
 from PySide6.QtNetwork import QNetworkAccessManager, QNetworkReply, QNetworkRequest
 
 REPOSITORY = "egeardic/Macility"
@@ -27,6 +27,7 @@ class UpdateChecker(QObject):
         self.manager.finished.connect(self.finish)
         self.checking = False
         self.message = "Check GitHub for a newer version of Macility."
+        self.last_check = "Never checked"
         self.release_notes = ""
         self.download_url = ""
 
@@ -37,6 +38,10 @@ class UpdateChecker(QObject):
     @Property(str, notify=changed)
     def status(self):
         return self.message
+
+    @Property(str, notify=changed)
+    def lastCheck(self):
+        return self.last_check
 
     @Property(str, notify=changed)
     def notes(self):
@@ -66,10 +71,12 @@ class UpdateChecker(QObject):
         self.changed.emit()
 
     def finish(self, reply):
+        successful = False
         try:
             status = reply.attribute(QNetworkRequest.Attribute.HttpStatusCodeAttribute)
             if status == 404:
                 self.message = "No published release is available yet."
+                successful = True
             elif status == 429 or (status == 403 and
                                    bytes(reply.rawHeader("X-RateLimit-Remaining")) == b"0"):
                 self.message = "GitHub's update check limit has been reached. Try again later or view releases."
@@ -77,10 +84,16 @@ class UpdateChecker(QObject):
                 self.message = f"Could not check for updates: {reply.errorString()}"
             else:
                 self.read_release(json.loads(bytes(reply.readAll())))
+                successful = True
         except (ValueError, TypeError, KeyError, AttributeError):
             self.message = "Could not read the latest release information."
         finally:
             self.checking = False
+            timestamp = QLocale().toString(
+                QDateTime.currentDateTime(), QLocale.FormatType.ShortFormat
+            )
+            label = "Last checked" if successful else "Last attempt failed"
+            self.last_check = f"{label} · {timestamp}"
             reply.deleteLater()
             self.changed.emit()
 

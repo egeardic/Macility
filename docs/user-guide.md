@@ -37,7 +37,7 @@ If you used the older Lid Guard prototype, disable its LaunchAgent (`com.ege.lid
 
 ## Updates
 
-In **Settings → Software Updates**, select **Check for Updates** to query the public GitHub Releases endpoint. The check runs only when requested and requires no account. It compares the installed version with the latest stable release and looks for a ZIP matching the Mac's architecture.
+In **Settings → Software Updates**, select **Check for Updates** to query the public GitHub Releases endpoint. The check runs only when requested and requires no account. It compares the installed version with the latest stable release and looks for a ZIP matching the Mac's architecture. The panel shows the time of the most recent completed check during the current app session and identifies failed attempts.
 
 If an update is available, download the ZIP, quit Macility, extract the download and replace the existing application. Open the updated app and check its version in the sidebar. If GitHub is temporarily unavailable, use **View Releases** to open the release page in your browser.
 

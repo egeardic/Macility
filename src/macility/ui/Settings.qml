@@ -127,6 +127,14 @@ ScrollView {
                     wrapMode: Text.Wrap
                 }
                 Label {
+                    objectName: "lastUpdateCheck"
+                    Layout.fillWidth: true
+                    text: updates.lastCheck
+                    opacity: 0.7
+                    wrapMode: Text.Wrap
+                    font.pixelSize: 12
+                }
+                Label {
                     Layout.fillWidth: true
                     visible: updates.notes.length > 0
                     text: updates.notes
