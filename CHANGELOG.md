@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.1.11 (unreleased)
+
+- Show the release download size and installation download progress.
+
 ## 0.1.10 (unreleased)
 
 - Install compatible release updates in-app and restart automatically.

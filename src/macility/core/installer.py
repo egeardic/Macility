@@ -6,7 +6,7 @@ import sys
 import tempfile
 from pathlib import Path
 
-from PySide6.QtCore import QCoreApplication, QObject, QProcess, Signal
+from PySide6.QtCore import QCoreApplication, QObject, QProcess, QTimer, Signal
 
 PREPARE = '''set -eu
 /usr/bin/curl --silent --show-error --fail --location --proto '=https' --proto-redir '=https' \
@@ -43,6 +43,7 @@ def installed_bundle():
 
 class ReleaseInstaller(QObject):
     finished = Signal(str)
+    downloaded = Signal(float)
 
     def __init__(self, parent=None):
         super().__init__(parent)
@@ -50,6 +51,9 @@ class ReleaseInstaller(QObject):
         self.process = QProcess(self)
         self.process.finished.connect(self.prepared)
         self.process.errorOccurred.connect(self.process_error)
+        self.timer = QTimer(self)
+        self.timer.setInterval(500)
+        self.timer.timeout.connect(self.report_progress)
         self.stage = None
         self.version = ""
 
@@ -60,9 +64,18 @@ class ReleaseInstaller(QObject):
         except OSError as error:
             self.fail(str(error))
             return
+        self.timer.start()
         self.process.start("/bin/sh", ["-c", PREPARE, "macility-update", url, str(self.stage)])
 
+    def report_progress(self):
+        try:
+            size = (self.stage / "release.zip").stat().st_size
+        except OSError:
+            return
+        self.downloaded.emit(float(size))
+
     def fail(self, message):
+        self.timer.stop()
         if self.stage is not None:
             shutil.rmtree(self.stage, ignore_errors=True)
             self.stage = None
@@ -73,6 +86,7 @@ class ReleaseInstaller(QObject):
             self.fail(self.process.errorString())
 
     def prepared(self, exit_code, exit_status):
+        self.timer.stop()
         if exit_code != 0 or exit_status != QProcess.ExitStatus.NormalExit:
             self.fail(bytes(self.process.readAllStandardError()).decode(errors="replace").strip())
             return

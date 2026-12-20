@@ -17,7 +17,8 @@ def updater(qt_app, tmp_path, monkeypatch):
     obj.process = Mock()
     obj.start("https://example.com/update.zip", "0.1.10")
     obj.process.start.assert_called_once()
-    return obj
+    yield obj
+    obj.timer.stop()
 
 
 def test_bundle(monkeypatch):
@@ -96,3 +97,13 @@ def test_replacement_script(tmp_path, launch_success):
     assert result.returncode == (0 if launch_success else 1)
     assert (bundle / ("new" if launch_success else "old")).exists()
     assert stage.exists() != launch_success
+
+
+def test_report_progress(updater):
+    sizes = []
+    updater.downloaded.connect(sizes.append)
+    updater.report_progress()
+    assert not sizes
+    (updater.stage / "release.zip").write_bytes(b"data")
+    updater.report_progress()
+    assert sizes == [4.0]

@@ -138,3 +138,26 @@ def test_install(checker):
     checker.installer.finished.emit("Failed")
     assert not checker.busy
     assert checker.status == "Failed"
+
+
+@pytest.mark.parametrize("size,expected", [(1048576, "1.0 MB"), (0, ""), ("invalid", "")])
+def test_download_progress(checker, size, expected):
+    checker.finish(response({"tag_name": "v0.1.11", "body": "Notes", "assets": [
+        {"name": "Macility-0.1.11-arm64.zip", "size": size}
+    ]}))
+    assert checker.downloadSize == expected
+    assert not checker.downloading
+    checker.installer.bundle = Mock()
+    checker.installer.start = Mock()
+    checker.install()
+    assert checker.downloading == bool(expected)
+    checker.installer.downloaded.emit(524288)
+    assert checker.downloadProgress == (0.5 if expected else 0)
+    checker.installer.downloaded.emit(1048577)
+    assert checker.downloadProgress == (1.0 if expected else 0)
+    if expected:
+        assert checker.status.startswith("Verifying update")
+    checker.install_failed("Failed")
+    assert not checker.downloading
+    checker.check()
+    assert not checker.downloadSize

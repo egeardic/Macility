@@ -69,7 +69,7 @@ def test_window_and_login_setting(qt_app, tmp_path):
         reply.error.return_value = QNetworkReply.NetworkError.NoError
         reply.readAll.return_value = json.dumps({
             "tag_name": "v0.1.7", "body": "Local release notes",
-            "assets": [{"name": f"Macility-0.1.7-{platform.machine()}.zip"}],
+            "assets": [{"name": f"Macility-0.1.7-{platform.machine()}.zip", "size": 1048576}],
         }).encode()
         updates.finish(reply)
         assert check.property("enabled")
@@ -79,6 +79,8 @@ def test_window_and_login_setting(qt_app, tmp_path):
         )
         window.show()
         assert window.findChild(QObject, "downloadUpdate").property("visible")
+        assert window.findChild(QObject, "updateDownloadSize").property("text") == "Download size: 1.0 MB"
+        assert not window.findChild(QObject, "updateDownloadProgress").property("visible")
         login = window.findChild(QObject, "loginStartup")
         assert login is not None
         startup.setEnabled(True)

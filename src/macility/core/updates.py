@@ -29,6 +29,10 @@ class UpdateChecker(QObject):
         self.manager.finished.connect(self.finish)
         self.installer = ReleaseInstaller(self)
         self.installer.finished.connect(self.install_failed)
+        self.installer.downloaded.connect(self.download_progress)
+        self.installing = False
+        self.download_size = 0
+        self.progress = 0.0
         self.checking = False
         self.message = "Check GitHub for a newer version of Macility."
         self.last_check = "Never checked"
@@ -63,16 +67,40 @@ class UpdateChecker(QObject):
     def canInstall(self):
         return self.installer.bundle is not None
 
+    @Property(str, notify=changed)
+    def downloadSize(self):
+        if self.download_size:
+            return f"{self.download_size / 1024**2:.1f} MB"
+        return ""
+
+    @Property(float, notify=changed)
+    def downloadProgress(self):
+        return self.progress
+
+    @Property(bool, notify=changed)
+    def downloading(self):
+        return self.installing and self.download_size > 0
+
+    def download_progress(self, byte_count):
+        if self.download_size:
+            self.progress = min(byte_count / self.download_size, 1.0)
+            if self.progress == 1.0:
+                self.message = "Verifying update… Macility will restart when ready."
+            self.changed.emit()
+
     @Slot()
     def install(self):
         if self.checking or not self.download_url or not self.canInstall:
             return
         self.checking = True
+        self.installing = True
+        self.progress = 0.0
         self.message = "Downloading and verifying update… Macility will restart when ready."
         self.changed.emit()
         self.installer.start(self.download_url, self.latest_version)
 
     def install_failed(self, message):
+        self.installing = False
         self.checking = False
         self.message = message
         self.changed.emit()
@@ -85,6 +113,7 @@ class UpdateChecker(QObject):
         self.message = "Checking for updates…"
         self.release_notes = ""
         self.download_url = ""
+        self.download_size = 0
         request = QNetworkRequest(QUrl(RELEASE_API))
         request.setRawHeader(b"Accept", b"application/vnd.github+json")
         request.setRawHeader(b"User-Agent", b"Macility")
@@ -132,9 +161,12 @@ class UpdateChecker(QObject):
         notes = release["body"]
         if notes is not None and not isinstance(notes, str):
             raise ValueError("Invalid release notes")
-        available = any(asset["name"] == archive for asset in release["assets"])
+        available = next((asset for asset in release["assets"] if asset["name"] == archive), None)
         self.release_notes = notes or "No release notes provided."
         if available:
+            size = available.get("size", 0)
+            if type(size) is int and size > 0:
+                self.download_size = size
             self.message = f"Macility {version} is available."
             self.download_url = f"{RELEASE_URL}/download/{tag}/{archive}"
         else:

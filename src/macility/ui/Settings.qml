@@ -141,6 +141,18 @@ ScrollView {
                     textFormat: Text.PlainText
                     wrapMode: Text.Wrap
                 }
+                Label {
+                    objectName: "updateDownloadSize"
+                    visible: updates.downloadSize.length > 0
+                    text: "Download size: " + updates.downloadSize
+                    opacity: 0.7
+                }
+                ProgressBar {
+                    objectName: "updateDownloadProgress"
+                    Layout.fillWidth: true
+                    visible: updates.downloading
+                    value: updates.downloadProgress
+                }
                 RowLayout {
                     Button {
                         objectName: "downloadUpdate"
