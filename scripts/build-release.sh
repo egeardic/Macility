@@ -2,7 +2,7 @@
 set -eu
 cd "$(dirname "$0")/.."
 
-.venv/bin/python -m PyInstaller --noconfirm \
+.venv/bin/python -m PyInstaller --noconfirm --clean \
     --distpath dist/release --workpath build/release packaging/Macility.spec
 codesign --verify --deep --strict dist/release/Macility.app
 QT_QPA_PLATFORM=offscreen dist/release/Macility.app/Contents/MacOS/Macility --smoke-test

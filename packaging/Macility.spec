@@ -13,7 +13,7 @@ analysis = Analysis(
     datas=collect_data_files("macility", includes=["**/*.qml", "assets/*.png"])
     + copy_metadata("macility"),
     hiddenimports=collect_submodules("macility.modules"),
-    hookspath=[],
+    hookspath=[str(root / "packaging/hooks")],
     runtime_hooks=[],
     excludes=[],
     noarchive=False,

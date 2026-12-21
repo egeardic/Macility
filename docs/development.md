@@ -49,6 +49,8 @@ Install the release dependencies and run the packaging script:
 ./scripts/build-release.sh
 ```
 
+Macility uses PySide6-Essentials for its Qt runtime. The release-specific QML hook in `packaging/hooks/hook-PySide6.QtQml.py` retains the QML families, macOS control style and fallbacks needed by the current interface. When adding a module that imports extra Qt components, update the hook and dependencies as needed, then rebuild and smoke-test the frozen application. A fresh release environment avoids installing unused Qt add-ons.
+
 PyInstaller creates `dist/release/Macility.app` with the Python runtime and Qt dependencies. The build script verifies the local signature, runs a headless QML-loading smoke test without starting monitoring, and creates `Macility-<version>-<architecture>.zip`.
 
 GitHub Actions runs lint and tests on pushes and pull requests. The release build workflow runs on request or for version tags and uploads the ZIP as a workflow artifact. Once a release is verified and published, its ZIP must be attached to the corresponding GitHub Release so the update checker can find it. Version tags use the format `v0.1.7`.

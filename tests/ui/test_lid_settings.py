@@ -5,7 +5,6 @@ os.environ.setdefault("QT_QPA_PLATFORM", "offscreen")
 
 from PySide6.QtCore import QMetaObject, QObject, QUrl
 from PySide6.QtQml import QQmlApplicationEngine
-from PySide6.QtWidgets import QApplication
 from shiboken6 import delete
 
 from macility.modules.lid_automation.behavior import load_settings
@@ -20,8 +19,8 @@ class Sensor:
         pass
 
 
-def test_settings_autosave_while_monitoring(tmp_path):
-    app = QApplication.instance() or QApplication([])
+def test_settings_autosave_while_monitoring(qt_app, tmp_path):
+    app = qt_app
     controller = LidController(tmp_path / "settings.json", Sensor)
     engine = QQmlApplicationEngine()
     engine.setInitialProperties({"controller": controller})

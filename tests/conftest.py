@@ -17,6 +17,6 @@ def mock_lock_permissions(monkeypatch):
     )
 
 
-@pytest.fixture
+@pytest.fixture(scope="session")
 def qt_app():
     return QApplication.instance() or QApplication([])
