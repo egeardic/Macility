@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 0.1.12 (unreleased)
 
 - Add System Monitor with live CPU and memory usage, GPU information and an independent refresh interval.
 - Reduce standalone release size by using PySide6-Essentials and excluding unused QML packages.
