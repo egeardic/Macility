@@ -8,6 +8,10 @@ The menu bar icon provides quick access to the window and installed utilities. C
 
 In **Settings**, choose System, Light or Dark appearance. Enable **Open at login** to launch Macility in the menu bar whenever you sign in. Disable it to remove login startup.
 
+## System Monitor
+
+Open **System Monitor** and enable monitoring to view live overall CPU usage, memory utilization and GPU model information. Memory utilization represents total physical memory minus available memory. GPU information is loaded once when monitoring starts; temperature measurements are currently unavailable. Choose a refresh interval from one to ten seconds. Disabling monitoring stops all sampling.
+
 ## Lid Automation
 
 Lid Automation monitors the angle of a compatible MacBook lid. It is available in the current preview, and real locking and login startup still need formal hardware verification. The development machine is an Apple silicon MacBook Pro 16-inch (M1 Pro, MacBookPro18,1). Other Mac models may use different sensors or have limited support.

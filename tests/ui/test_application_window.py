@@ -54,6 +54,10 @@ def test_window_and_login_setting(qt_app, tmp_path):
         module = visual_child(window.contentItem(), "moduleNavigationItem")
         assert QMetaObject.invokeMethod(module, "clicked")
         assert window.findChild(QObject, "thresholdEditor") is not None
+        window.openModule(1)
+        assert window.findChild(QObject, "systemMonitoring") is not None
+        assert window.findChild(QObject, "cpuMetric").property("value") == -1
+        assert window.findChild(QObject, "memoryMetric").property("value") == -1
         assert QMetaObject.invokeMethod(window.findChild(QObject, "settingsNavigation"), "clicked")
         assert window.findChild(QObject, "appearanceEditor") is not None
         check = window.findChild(QObject, "checkForUpdates")

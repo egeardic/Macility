@@ -1,5 +1,9 @@
 # Changelog
 
+## Unreleased
+
+- Add System Monitor with live CPU and memory usage, GPU information and an independent refresh interval.
+
 ## 0.1.11 (unreleased)
 
 - Show the release download size and installation download progress.

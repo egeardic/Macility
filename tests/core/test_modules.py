@@ -5,10 +5,11 @@ import pytest
 
 from macility.core import modules
 from macility.modules.lid_automation import MODULE
+from macility.modules.system_monitor import MODULE as SYSTEM_MONITOR
 
 
 def test_discover(monkeypatch):
-    assert modules.discover() == [MODULE]
+    assert modules.discover() == [MODULE, SYSTEM_MONITOR]
     monkeypatch.setattr(modules, "iter_modules", lambda _: [
         SimpleNamespace(ispkg=False, name="ordinary_file"),
         SimpleNamespace(ispkg=True, name="lid_automation"),
