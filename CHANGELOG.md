@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.1.14 (unreleased)
+
+- Synchronize the dashboard drag-and-drop animation test with Qt layout and animation completion for reliable CI verification.
+
 ## 0.1.13 (unreleased)
 
 - Add live CPU, memory, GPU and temperature history, per-core CPU usage, memory pressure and detailed memory and swap readings.
