@@ -2,15 +2,17 @@
 
 ## Using Macility
 
-Open Macility and browse **All Tools** or select a category. Available utilities can be opened and configured from the catalogue or the Installed section. Planned tools are marked accordingly.
+Open Macility and browse **All Tools** or select a category. Available utilities can be opened and configured from the catalogue. The **Active Tools** section provides quick access to enabled utilities and updates automatically when monitoring is enabled or disabled. Planned tools are marked accordingly.
 
-The menu bar icon provides quick access to the window and installed utilities. Closing the window keeps enabled tools running. Choose **Quit Macility** to stop all background services and exit.
+The menu bar item provides quick access to the window and active utilities. Disabled tools can be enabled from the catalogue. Macility runs as a menu bar accessory while the native status item is available, so it has no running Dock icon. Click the menu bar item and choose **Open Macility** to show the window, including when another app is full-screen. When System Monitor menu bar statistics are enabled, the native item expands to fit the selected readings. Closing the window keeps enabled tools running. Choose **Quit Macility** to stop all background services and exit.
 
 In **Settings**, choose System, Light or Dark appearance. Enable **Open at login** to launch Macility in the menu bar whenever you sign in. Disable it to remove login startup.
 
 ## System Monitor
 
-Open **System Monitor** and enable monitoring to view live overall CPU usage, memory utilization and GPU model information. Memory utilization represents total physical memory minus available memory. GPU information is loaded once when monitoring starts; temperature measurements are currently unavailable. Choose a refresh interval from one to ten seconds. Disabling monitoring stops all sampling.
+Open **System Monitor** and enable monitoring to view overall and individual CPU core utilization, memory pressure, used/available/wired/active/inactive memory, swap usage, GPU model, utilization and GPU memory accounting, and CPU/GPU temperatures where supported. Memory utilization represents total physical memory minus available memory. GPU model information is loaded once when monitoring starts. Temperature readings represent the hottest valid sensor for each component; the read-only SMC keys have been verified on an M1 Pro and may vary on other Macs. Unavailable readings display a dash.
+
+The gauge arcs fill to the current reading and show Low, Medium or High. Usage gauges use 40% and 75% boundaries. Temperature gauges use 60°C and 80°C boundaries as visual indicators. Hover over an arc to see its ranges. Each chart retains the most recent 60 samples in memory. Choose a refresh interval from one to ten seconds; changing the interval clears history so the time scale remains consistent. Under **Display settings**, choose the dashboard cards and menu bar statistic. Drag the horizontal handle centered at the top of a card onto another card to move it to that position. Other cards slide into the preview arrangement while dragging; release to save the order. Preferences, including the card order, are restored when Macility launches. Disabling monitoring clears history, releases hardware resources and restores the standard menu bar icon.
 
 ## Lid Automation
 

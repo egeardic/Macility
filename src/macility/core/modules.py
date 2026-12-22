@@ -42,6 +42,7 @@ def discover():
 
 class ModuleRegistry(QObject):
     selectedChanged = Signal()
+    activeToolsChanged = Signal()
 
     def __init__(self, definitions, config_dir):
         super().__init__()
@@ -53,10 +54,26 @@ class ModuleRegistry(QObject):
             for definition in definitions
         ]
         self.index = 0
+        self._active_indices = ()
+        for controller in self.controllers:
+            controller.changed.connect(self._refresh_active_tools)
+        self._refresh_active_tools()
 
     @Property("QVariantList", constant=True)
     def catalogue(self):
         return [{"name": item.name, "category": item.category} for item in self.definitions]
+
+    @Slot()
+    def _refresh_active_tools(self):
+        active = tuple(index for index, controller in enumerate(self.controllers) if controller.running)
+        if active != self._active_indices:
+            self._active_indices = active
+            self.activeToolsChanged.emit()
+
+    @Property("QVariantList", notify=activeToolsChanged)
+    def activeTools(self):
+        return [{"name": self.definitions[index].name, "index": index}
+                for index in self._active_indices]
 
     @Property("QStringList", constant=True)
     def categories(self):

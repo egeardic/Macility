@@ -87,21 +87,28 @@ ApplicationWindow {
                 Label {
                     Layout.topMargin: 12
                     Layout.leftMargin: 8
-                    text: "Installed"
+                    text: "Active Tools"
                     font.pixelSize: 12
                     font.bold: true
                     opacity: 0.65
                 }
+                Label {
+                    visible: registry.activeTools.length === 0
+                    Layout.leftMargin: 8
+                    text: "No active tools"
+                    font.pixelSize: 12
+                    opacity: 0.55
+                }
                 Repeater {
-                    model: registry.catalogue
+                    objectName: "activeToolsRepeater"
+                    model: registry.activeTools
                     delegate: NavigationItem {
-                        required property int index
                         required property var modelData
                         Layout.fillWidth: true
-                        objectName: "moduleNavigationItem"
+                        objectName: "activeTool-" + modelData.index
                         text: modelData.name
-                        highlighted: window.page === "module" && registry.selectedIndex === index
-                        onClicked: window.openModule(index)
+                        highlighted: window.page === "module" && registry.selectedIndex === modelData.index
+                        onClicked: window.openModule(modelData.index)
                     }
                 }
                 Item { Layout.fillHeight: true }

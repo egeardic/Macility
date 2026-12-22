@@ -22,3 +22,8 @@ Put module logic and tests under their corresponding directories. The entire
 Python application package must retain 100% statement and branch coverage.
 Use sensor and native API test doubles for automated tests, then verify hardware
 behavior on supported Macs.
+
+A controller may optionally expose a `menuBarText` string property, updated through
+its `changed` signal, to display live text in the shared macOS menu bar. Return
+an empty string when no statistic should be shown. The core combines the text
+from enabled modules and restores the standard icon when all strings are empty.

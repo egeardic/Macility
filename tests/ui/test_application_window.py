@@ -3,10 +3,11 @@ import platform
 from pathlib import Path
 from unittest.mock import Mock
 
-from PySide6.QtCore import QMetaObject, QObject, QUrl
+from PySide6.QtCore import QMetaObject, QObject, QProcess, QUrl
 from PySide6.QtNetwork import QNetworkReply
 from PySide6.QtQml import QQmlApplicationEngine
 from PySide6.QtQuick import QQuickWindow
+from PySide6.QtTest import QTest
 from shiboken6 import delete
 
 from macility.core.diagnostics import Diagnostics
@@ -15,6 +16,7 @@ from macility.core.settings import AppSettings
 from macility.core.startup import LoginStartup
 from macility.core.updates import UpdateChecker
 from macility.main import verify_views
+from macility.modules.system_monitor.metrics import Snapshot
 
 
 def visual_child(item, name):
@@ -51,13 +53,41 @@ def test_window_and_login_setting(qt_app, tmp_path):
         category = visual_child(window.contentItem(), "category-System")
         assert QMetaObject.invokeMethod(category, "clicked")
         assert window.property("category") == "System"
-        module = visual_child(window.contentItem(), "moduleNavigationItem")
+        assert visual_child(window.contentItem(), "activeTool-0") is None
+        assert visual_child(window.contentItem(), "activeTool-1") is None
+        module = visual_child(window.contentItem(), "catalogueTool")
         assert QMetaObject.invokeMethod(module, "clicked")
-        assert window.findChild(QObject, "thresholdEditor") is not None
-        window.openModule(1)
-        assert window.findChild(QObject, "systemMonitoring") is not None
+        assert registry.selectedIndex == 1
+        monitoring = window.findChild(QObject, "systemMonitoring")
+        assert monitoring is not None
         assert window.findChild(QObject, "cpuMetric").property("value") == -1
         assert window.findChild(QObject, "memoryMetric").property("value") == -1
+        monitor = registry.controller
+        metrics = Mock()
+        metrics.sample.return_value = Snapshot(30, 75)
+        monitor.metrics_factory = lambda: metrics
+        monitor.gpu_process = Mock()
+        monitor.gpu_process.state.return_value = QProcess.ProcessState.NotRunning
+        assert monitoring.setProperty("checked", True)
+        assert QMetaObject.invokeMethod(monitoring, "toggled")
+        assert visual_child(window.contentItem(), "activeTool-0") is None
+        active = visual_child(window.contentItem(), "activeTool-1")
+        assert active.property("text") == "System Monitor"
+        assert QMetaObject.invokeMethod(window.findChild(QObject, "settingsNavigation"), "clicked")
+        assert QMetaObject.invokeMethod(active, "clicked")
+        QTest.qWait(20)
+        assert registry.selectedIndex == 1
+        monitoring = window.findChild(QObject, "systemMonitoring")
+        assert monitoring.setProperty("checked", False)
+        assert QMetaObject.invokeMethod(monitoring, "toggled")
+        assert not monitor.running
+        assert window.findChild(QObject, "activeToolsRepeater").property("count") == 0
+        QTest.qWait(20)
+        assert visual_child(window.contentItem(), "activeTool-1") is None
+        assert window.property("page") == "module"
+        assert window.findChild(QObject, "systemMonitoring") is not None
+        window.openModule(0)
+        assert window.findChild(QObject, "thresholdEditor") is not None
         assert QMetaObject.invokeMethod(window.findChild(QObject, "settingsNavigation"), "clicked")
         assert window.findChild(QObject, "appearanceEditor") is not None
         check = window.findChild(QObject, "checkForUpdates")

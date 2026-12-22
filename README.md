@@ -35,9 +35,10 @@ Lock your MacBook automatically when its lid reaches a configurable angle.
 
 ### System Monitor
 
-- Live CPU usage and memory utilization.
-- GPU model and core count where available.
-- Configurable refresh interval and independent monitoring controls.
+- Overall and per-core CPU usage, live charts and detailed memory pressure and swap statistics.
+- GPU utilization, model, core count and memory accounting where available.
+- CPU and GPU temperatures on supported Macs.
+- Customizable dashboard cards, menu bar metrics, refresh interval and independent monitoring controls.
 
 ### Made for everyday use
 
@@ -91,7 +92,7 @@ Open **Settings → Software Updates → Check for Updates**. When a compatible 
 | Tool | Planned functionality | Status |
 | --- | --- | --- |
 | Lid Automation | Lid angle monitoring and configurable screen locking | Available in preview |
-| System Monitor | CPU, memory and GPU information | Available in preview |
+| System Monitor | CPU, memory, GPU and temperature metrics | Available in preview |
 | Battery Monitor | Charge, health and power usage | Planned |
 | Display Tools | Brightness and display automation | Planned |
 | Clipboard | Local clipboard history, search and pinning | Planned |

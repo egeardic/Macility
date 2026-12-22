@@ -1,11 +1,14 @@
 from dataclasses import replace
 from types import SimpleNamespace
+from unittest.mock import Mock
 
 import pytest
+from PySide6.QtCore import QProcess
 
 from macility.core import modules
 from macility.modules.lid_automation import MODULE
 from macility.modules.system_monitor import MODULE as SYSTEM_MONITOR
+from macility.modules.system_monitor.metrics import Snapshot
 
 
 def test_discover(monkeypatch):
@@ -45,3 +48,39 @@ def test_registry(qt_app, tmp_path):
     registry.restore()
     assert not any(c.running for c in registry.controllers)
     registry.shutdown()
+
+
+def test_active_tools(qt_app, tmp_path):
+    registry = modules.ModuleRegistry([MODULE, SYSTEM_MONITOR], tmp_path)
+    lid, monitor = registry.controllers
+    sensor = Mock()
+    sensor.read_angle.return_value = 100
+    lid.sensor_factory = Mock(return_value=sensor)
+    metrics = Mock()
+    metrics.sample.return_value = Snapshot(25, 50)
+    monitor.metrics_factory = lambda: metrics
+    monitor.gpu_process = Mock()
+    monitor.gpu_process.state.return_value = QProcess.ProcessState.NotRunning
+    changed = Mock()
+    registry.activeToolsChanged.connect(changed)
+    try:
+        assert registry.activeTools == []
+        monitor.start()
+        assert registry.activeTools == [{"name": "System Monitor", "index": 1}]
+        monitor.poll()
+        changed.assert_called_once()
+        lid.start()
+        assert registry.activeTools == [
+            {"name": "Lid Automation", "index": 0}, {"name": "System Monitor", "index": 1},
+        ]
+        lid.stop()
+        assert registry.activeTools == [{"name": "System Monitor", "index": 1}]
+        registry.shutdown()
+        assert registry.activeTools == []
+        registry.restore()
+        assert registry.activeTools == [{"name": "System Monitor", "index": 1}]
+        monitor.stop()
+        assert registry.activeTools == []
+        assert changed.call_count == 6
+    finally:
+        registry.shutdown()

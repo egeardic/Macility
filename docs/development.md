@@ -1,6 +1,6 @@
 # Development guide
 
-Macility uses Python, PySide6 and Qt Quick (QML) with native macOS APIs for hardware and system integration. Python 3.12 is recommended for development.
+Macility uses Python, PySide6 and Qt Quick (QML) with native macOS APIs for hardware and system integration. The native variable-width menu bar item uses AppKit through PyObjC Cocoa bindings, with the Qt menu actions as the shared action model. Python 3.12 is recommended for development.
 
 ## Start developing
 
@@ -57,4 +57,4 @@ GitHub Actions runs lint and tests on pushes and pull requests. The release buil
 
 Before public binary distribution, verify standalone behavior on the target architecture, review Developer ID signing and notarization, and include the applicable third-party license notices and redistribution requirements. PySide6/Qt, PyBookLid and other dependencies retain their own licensing terms; the Macility source license applies to Macility's own work.
 
-Increment the patch version in `pyproject.toml` for user-visible changes and record them in [CHANGELOG.md](../CHANGELOG.md).
+Increment the patch version in `pyproject.toml` when preparing each commit. Keep the current version during uncommitted iterations, accumulate changes under Unreleased in [CHANGELOG.md](../CHANGELOG.md), and assign that entry the new version at commit time.

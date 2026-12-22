@@ -1,6 +1,16 @@
 # Changelog
 
-## 0.1.12 (unreleased)
+## 0.1.13 (unreleased)
+
+- Add live CPU, memory, GPU and temperature history, per-core CPU usage, memory pressure and detailed memory and swap readings.
+- Read GPU utilization and CPU/GPU temperatures using read-only macOS hardware interfaces where supported.
+- Customize dashboard cards and display selected live statistics in the menu bar.
+- Align dashboard card heights within each row and add segmented fullness gauges with current low, medium or high indicators.
+- Show enabled modules in the Active Tools sidebar and menu bar dropdown, updating both when modules start or stop.
+- Reorder System Monitor dashboard cards by dragging their handles, animate surrounding cards into their prospective positions, and save the arrangement across launches.
+- Use a native variable-width macOS status item so live menu bar metrics remain readable at their normal text size, and run as a menu bar accessory to address full-screen Space menu access on macOS 27.
+
+## 0.1.12 (2026-12-21)
 
 - Add System Monitor with live CPU and memory usage, GPU information and an independent refresh interval.
 - Reduce standalone release size by using PySide6-Essentials and excluding unused QML packages.
