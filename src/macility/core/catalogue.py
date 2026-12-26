@@ -4,7 +4,7 @@ CATEGORIES = ("All Tools", "System", "Productivity", "Devices", "Automation")
 # The registry replaces planned entries when a module with the same ID exists.
 ROADMAP = (
     ("system_monitor", "System Monitor", "System", "CPU, memory and temperatures"),
-    ("battery_monitor", "Battery Monitor", "System", "Battery health and power usage"),
+    ("battery_monitor", "Battery Monitor", "System", "Charge, app energy use and Low Power Mode"),
     ("display_tools", "Display Tools", "Devices", "Brightness and display automation"),
     ("clipboard", "Clipboard", "Productivity", "Searchable local clipboard history"),
     ("window_manager", "Window Manager", "Productivity", "Window positions and layouts"),

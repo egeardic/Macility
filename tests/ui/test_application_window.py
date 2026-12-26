@@ -1,21 +1,26 @@
 import json
 import platform
+import subprocess
+import sys
 from pathlib import Path
-from unittest.mock import Mock
+from unittest.mock import Mock, patch
 
-from PySide6.QtCore import QMetaObject, QObject, QProcess, QUrl
+from PySide6.QtCore import QMetaObject, QObject, QPointF, QProcess, QUrl
 from PySide6.QtNetwork import QNetworkReply
 from PySide6.QtQml import QQmlApplicationEngine
 from PySide6.QtQuick import QQuickWindow
 from PySide6.QtTest import QTest
+from PySide6.QtWidgets import QApplication
 from shiboken6 import delete
 
 from macility.core.diagnostics import Diagnostics
 from macility.core.modules import ModuleRegistry, discover
+from macility.core.permissions import LockPermissions
 from macility.core.settings import AppSettings
 from macility.core.startup import LoginStartup
 from macility.core.updates import UpdateChecker
 from macility.main import verify_views
+from macility.modules.battery_monitor.metrics import Battery
 from macility.modules.system_monitor.metrics import Snapshot
 
 
@@ -29,7 +34,23 @@ def visual_child(item, name):
     return None
 
 
-def test_window_and_login_setting(qt_app, tmp_path):
+def heading_position(window):
+    icon = visual_child(window.contentItem(), "headingIcon")
+    title = visual_child(window.contentItem(), "headingTitle")
+    origin = icon.mapToScene(QPointF())
+    label = title.mapToScene(QPointF())
+    assert abs(origin.y() + icon.height() / 2 - label.y() - title.height() / 2) <= 1
+    assert label.x() - origin.x() - icon.width() == 10
+    return origin
+
+
+def test_window_and_login_setting(tmp_path):
+    # Match production: the full application window owns its Qt process for its lifetime.
+    # Reusing the process after engine teardown can invalidate subsequent QML bindings.
+    subprocess.run([sys.executable, str(Path(__file__).resolve()), str(tmp_path)], check=True)
+
+
+def exercise_window(qt_app, tmp_path):
     registry = ModuleRegistry(discover(), tmp_path)
     startup = LoginStartup(tmp_path / "login.plist", ["macility"])
     settings = AppSettings(tmp_path / "app.json", qt_app.styleHints())
@@ -54,10 +75,10 @@ def test_window_and_login_setting(qt_app, tmp_path):
         assert QMetaObject.invokeMethod(category, "clicked")
         assert window.property("category") == "System"
         assert visual_child(window.contentItem(), "activeTool-0") is None
-        assert visual_child(window.contentItem(), "activeTool-1") is None
+        assert visual_child(window.contentItem(), "activeTool-2") is None
         module = visual_child(window.contentItem(), "catalogueTool")
         assert QMetaObject.invokeMethod(module, "clicked")
-        assert registry.selectedIndex == 1
+        assert registry.selectedIndex == 2
         monitoring = window.findChild(QObject, "systemMonitoring")
         assert monitoring is not None
         assert window.findChild(QObject, "cpuMetric").property("value") == -1
@@ -71,22 +92,74 @@ def test_window_and_login_setting(qt_app, tmp_path):
         assert monitoring.setProperty("checked", True)
         assert QMetaObject.invokeMethod(monitoring, "toggled")
         assert visual_child(window.contentItem(), "activeTool-0") is None
-        active = visual_child(window.contentItem(), "activeTool-1")
+        active = visual_child(window.contentItem(), "activeTool-2")
         assert active.property("text") == "System Monitor"
         assert QMetaObject.invokeMethod(window.findChild(QObject, "settingsNavigation"), "clicked")
         assert QMetaObject.invokeMethod(active, "clicked")
         QTest.qWait(20)
-        assert registry.selectedIndex == 1
+        assert registry.selectedIndex == 2
         monitoring = window.findChild(QObject, "systemMonitoring")
         assert monitoring.setProperty("checked", False)
         assert QMetaObject.invokeMethod(monitoring, "toggled")
         assert not monitor.running
         assert window.findChild(QObject, "activeToolsRepeater").property("count") == 0
         QTest.qWait(20)
-        assert visual_child(window.contentItem(), "activeTool-1") is None
+        assert visual_child(window.contentItem(), "activeTool-2") is None
         assert window.property("page") == "module"
         assert window.findChild(QObject, "systemMonitoring") is not None
+        heading = heading_position(window)
         window.openModule(0)
+        assert heading_position(window) == heading
+        battery = registry.controller
+        battery.reader = Mock(return_value=Battery(36, "Discharging", "About 30 min remaining"))
+        battery.energy.sample = Mock(return_value=([{"name": "Editor", "watts": 0.45}], "5 s"))
+        battery.power.refresh = Mock()
+        battery.power.toggle = Mock()
+        battery.power.mode = False
+        battery.power.changed.emit()
+        switch = window.findChild(QObject, "batteryMonitoring")
+        charge = window.findChild(QObject, "batteryPercent")
+        assert charge.property("text") == "—"
+        assert switch.setProperty("checked", True)
+        assert QMetaObject.invokeMethod(switch, "toggled")
+        assert charge.property("text") == "36%"
+        rows = window.findChild(QObject, "appEnergyRows")
+        assert rows.property("count") == 1
+        assert window.findChild(QObject, "powerStatus").property("text") == "On battery · Off"
+        toggle = window.findChild(QObject, "powerToggle")
+        card = visual_child(window.contentItem(), "powerCard")
+        settings_button = visual_child(card, "batterySettings")
+        window.show()
+        assert QTest.qWaitForWindowExposed(window)
+        button_right = settings_button.mapToItem(card, QPointF()).x() + settings_button.width()
+        switch_left = toggle.mapToItem(card, QPointF()).x()
+        assert button_right <= switch_left
+        assert card.width() - switch_left - toggle.width() == 22
+        assert not toggle.property("checked")
+        assert QMetaObject.invokeMethod(toggle, "click")
+        battery.power.toggle.assert_called_once()
+        battery.power.changed.emit()
+        assert not toggle.property("checked")
+        battery.power.mode = True
+        battery.power.changed.emit()
+        assert toggle.property("checked")
+        fill = window.findChild(QObject, "chargeFill")
+        assert fill.property("color").name() == "#23b260"
+        assert visual_child(window.contentItem(), "energyFill").property("color").name() == "#23b260"
+        battery.reader.return_value = Battery(20, "Discharging", "About 30 min remaining")
+        battery.energy.sample.return_value = ([{"name": "Editor", "watts": 1.0}], "30 s")
+        battery.poll()
+        assert fill.property("color").name() == "#e24949"
+        assert visual_child(window.contentItem(), "energyFill").property("color").name() == "#e24949"
+        estimate = window.findChild(QObject, "batteryEstimate")
+        assert estimate.property("text") == "About 30 min remaining"
+        assert visual_child(window.contentItem(), "activeTool-0").property("text") == "Battery Monitor"
+        assert switch.setProperty("checked", False)
+        assert QMetaObject.invokeMethod(switch, "toggled")
+        assert charge.property("text") == "—"
+        assert not battery.running
+        window.openModule(1)
+        assert heading_position(window) == heading
         assert window.findChild(QObject, "thresholdEditor") is not None
         assert QMetaObject.invokeMethod(window.findChild(QObject, "settingsNavigation"), "clicked")
         assert window.findChild(QObject, "appearanceEditor") is not None
@@ -133,3 +206,9 @@ def test_window_and_login_setting(qt_app, tmp_path):
         registry.shutdown()
         delete(engine)
         diagnostics.close()
+
+
+if __name__ == "__main__":
+    with patch("macility.modules.lid_automation.controller.check_lock_permissions",
+               return_value=LockPermissions("Allowed", True)):
+        exercise_window(QApplication([]), Path(sys.argv[1]))

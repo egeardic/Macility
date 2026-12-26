@@ -6,13 +6,14 @@ import pytest
 from PySide6.QtCore import QProcess
 
 from macility.core import modules
+from macility.modules.battery_monitor import MODULE as BATTERY_MONITOR
 from macility.modules.lid_automation import MODULE
 from macility.modules.system_monitor import MODULE as SYSTEM_MONITOR
 from macility.modules.system_monitor.metrics import Snapshot
 
 
 def test_discover(monkeypatch):
-    assert modules.discover() == [MODULE, SYSTEM_MONITOR]
+    assert modules.discover() == [BATTERY_MONITOR, MODULE, SYSTEM_MONITOR]
     monkeypatch.setattr(modules, "iter_modules", lambda _: [
         SimpleNamespace(ispkg=False, name="ordinary_file"),
         SimpleNamespace(ispkg=True, name="lid_automation"),

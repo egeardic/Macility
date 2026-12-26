@@ -19,7 +19,7 @@
 
 Macility brings independent macOS utilities together in a single app. Enable the tools you need, configure them individually, and access them from the menu bar. Disabled tools do not run background services.
 
-Macility is currently in early development, with Lid Automation and System Monitor available. The catalogue also shows upcoming tools so you can see what is planned.
+Macility is currently in early development, with Lid Automation, System Monitor and Battery Monitor available. The catalogue also shows upcoming tools so you can see what is planned.
 
 ## Features
 
@@ -39,6 +39,14 @@ Lock your MacBook automatically when its lid reaches a configurable angle.
 - GPU utilization, model, core count and memory accounting where available.
 - CPU and GPU temperatures on supported Macs.
 - Customizable dashboard cards, menu bar metrics, refresh interval and independent monitoring controls.
+
+### Battery Monitor
+
+- Live charge percentage and charging status for the built-in battery.
+- Estimated time remaining or time to full when macOS provides it.
+- Top five apps by recent estimated power use, with battery-saving suggestions.
+- Low Power Mode controls for the battery profile.
+- Independent monitoring that remembers your preference across launches.
 
 ### Made for everyday use
 
@@ -93,7 +101,7 @@ Open **Settings → Software Updates → Check for Updates**. When a compatible 
 | --- | --- | --- |
 | Lid Automation | Lid angle monitoring and configurable screen locking | Available in preview |
 | System Monitor | CPU, memory, GPU and temperature metrics | Available in preview |
-| Battery Monitor | Charge, health and power usage | Planned |
+| Battery Monitor | Charge, app energy use and Low Power Mode | Available in preview |
 | Display Tools | Brightness and display automation | Planned |
 | Clipboard | Local clipboard history, search and pinning | Planned |
 | Window Manager | Window positioning, shortcuts and layouts | Planned |

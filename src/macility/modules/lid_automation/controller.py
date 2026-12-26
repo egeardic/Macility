@@ -59,7 +59,7 @@ class LidController(QObject):
         return self.status_value
 
     @Property(str, notify=changed)
-    def event(self):
+    def lastEvent(self):
         return self.event_value
 
     @Property(bool, notify=changed)

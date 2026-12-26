@@ -14,6 +14,16 @@ Open **System Monitor** and enable monitoring to view overall and individual CPU
 
 The gauge arcs fill to the current reading and show Low, Medium or High. Usage gauges use 40% and 75% boundaries. Temperature gauges use 60°C and 80°C boundaries as visual indicators. Hover over an arc to see its ranges. Each chart retains the most recent 60 samples in memory. Choose a refresh interval from one to ten seconds; changing the interval clears history so the time scale remains consistent. Under **Display settings**, choose the dashboard cards and menu bar statistic. Drag the horizontal handle centered at the top of a card onto another card to move it to that position. Other cards slide into the preview arrangement while dragging; release to save the order. Preferences, including the card order, are restored when Macility launches. Disabling monitoring clears history, releases hardware resources and restores the standard menu bar icon.
 
+## Battery Monitor
+
+Open **System → Battery Monitor** and turn on **Monitoring**. Macility reads the built-in battery immediately and every 30 seconds while enabled. The dashboard shows the charge percentage and whether the battery is charging, discharging, fully charged or plugged in without charging. macOS may omit time estimates while it recalculates them. Macs without an internal battery show a detection message.
+
+**App energy use** ranks up to five running apps by estimated average power. Red bars indicate a charge of 20% or less or an app averaging at least 1 W. Green bars show higher charge or lower power use. The first sample takes about five seconds. Later samples use the time between refreshes. Macility groups each app with its child processes and compares macOS process energy counters across samples. Short-lived processes, inaccessible helpers, the display and other hardware may be missing from these estimates. App names and readings stay in memory. Check several intervals before deciding which tasks to pause.
+
+**Ways to save battery** uses the latest readings, charge level and power profile. Under **Low Power Mode**, use the switch and approve the macOS prompt. This sets the on-battery profile and preserves the adapter profile. Macility checks the saved mode after the change. You can also open **Battery Settings** to manage it directly. Your selection persists when you stop monitoring.
+
+Turning monitoring off clears the readings and stops sampling. Macility remembers your choice across launches.
+
 ## Lid Automation
 
 Lid Automation monitors the angle of a compatible MacBook lid. It is available in the current preview, and real locking and login startup still need formal hardware verification. The development machine is an Apple silicon MacBook Pro 16-inch (M1 Pro, MacBookPro18,1). Other Mac models may use different sensors or have limited support.

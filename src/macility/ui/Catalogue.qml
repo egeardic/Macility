@@ -36,7 +36,8 @@ ScrollView {
                     required property var modelData
                     objectName: "catalogueTool"
                     Layout.fillWidth: true
-                    Layout.preferredHeight: 118
+                    Layout.fillHeight: true
+                    Layout.minimumHeight: Math.max(118, contentItem.implicitHeight + 2 * padding)
                     padding: 16
                     enabled: modelData.index >= 0
                     hoverEnabled: true
@@ -48,12 +49,18 @@ ScrollView {
                     }
                     contentItem: ColumnLayout {
                         spacing: 5
-                        Label {
-                            text: tool.modelData.name
-                            Layout.fillWidth: true
-                            font.bold: true
-                            font.pixelSize: 16
-                            wrapMode: Text.Wrap
+                        RowLayout {
+                            Layout.minimumHeight: 24
+                            Layout.alignment: Qt.AlignTop
+                            spacing: 8
+                            ToolIcon { toolName: tool.modelData.name; size: 24 }
+                            Label {
+                                text: tool.modelData.name
+                                Layout.fillWidth: true
+                                font.bold: true
+                                font.pixelSize: 16
+                                wrapMode: Text.Wrap
+                            }
                         }
                         Label {
                             text: tool.modelData.description

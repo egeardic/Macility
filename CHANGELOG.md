@@ -1,6 +1,13 @@
 # Changelog
 
-## 0.1.14 (unreleased)
+## 0.1.15 (2026-12-26)
+
+- Add Battery Monitor with live charge percentage, charging status, macOS time estimates and independent monitoring controls.
+- Rank apps by recent estimated power, suggest ways to save battery and control Low Power Mode on battery with macOS approval.
+- Add icons to Lid Automation, System Monitor and Battery Monitor, a Low Power Mode switch and color-coded charge and app power bars.
+- Rename the Lid Automation event label property to avoid shadowing Qt's event handler.
+
+## 0.1.14 (2026-12-22)
 
 - Synchronize the dashboard drag-and-drop animation test with Qt layout and animation completion for reliable CI verification.
 

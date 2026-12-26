@@ -5,7 +5,7 @@ import "../../ui"
 
 Pane {
     id: view
-    required property var controller
+    required property QtObject controller
     padding: 0
     background: null
     function saveBehavior() {
@@ -29,22 +29,14 @@ Pane {
         ColumnLayout {
             width: parent.width
             spacing: 20
-            Label {
-                Layout.topMargin: 28
-                Layout.leftMargin: 28
-                text: "Lid Automation"
-                font.pixelSize: 28
-                font.bold: true
-            }
-            Label {
-                Layout.leftMargin: 28
-                text: "Monitor your MacBook lid and lock at a chosen angle."
-                opacity: 0.7
+            ToolHeading {
+                title: "Lid Automation"
+                subtitle: "Monitor your MacBook lid and lock at a chosen angle."
             }
             Rectangle {
                 Layout.fillWidth: true
-                Layout.leftMargin: 28
-                Layout.rightMargin: 28
+                Layout.leftMargin: 24
+                Layout.rightMargin: 24
                 implicitHeight: monitoringLayout.implicitHeight + 36
                 radius: 14
                 color: view.palette.base
@@ -95,7 +87,7 @@ Pane {
                 }
             }
             Label {
-                Layout.leftMargin: 28
+                Layout.leftMargin: 24
                 text: "Lock permissions"
                 opacity: controller.running ? 1 : 0.5
                 font.pixelSize: 19
@@ -110,8 +102,8 @@ Pane {
                 readonly property bool dark: view.palette.window.r < 0.5
                 readonly property color warningText: dark ? "#FFD580" : "#805000"
                 Layout.fillWidth: true
-                Layout.leftMargin: 28
-                Layout.rightMargin: 28
+                Layout.leftMargin: 24
+                Layout.rightMargin: 24
                 implicitHeight: permissionsLayout.implicitHeight + 36
                 radius: 14
                 color: needsAttention ? (dark ? "#392D19" : "#FFF5DF") : view.palette.base
@@ -215,7 +207,7 @@ Pane {
                 }
             }
             Label {
-                Layout.leftMargin: 28
+                Layout.leftMargin: 24
                 text: "Behavior"
                 opacity: controller.running ? 1 : 0.5
                 font.pixelSize: 19
@@ -226,8 +218,8 @@ Pane {
                 enabled: controller.running
                 opacity: enabled ? 1 : 0.5
                 Layout.fillWidth: true
-                Layout.leftMargin: 28
-                Layout.rightMargin: 28
+                Layout.leftMargin: 24
+                Layout.rightMargin: 24
                 implicitHeight: behaviorLayout.implicitHeight + 36
                 radius: 14
                 color: view.palette.base
@@ -318,12 +310,12 @@ Pane {
                 }
             }
             Label {
-                Layout.leftMargin: 28
-                Layout.rightMargin: 28
+                Layout.leftMargin: 24
+                Layout.rightMargin: 24
                 Layout.bottomMargin: 28
                 Layout.fillWidth: true
                 wrapMode: Text.Wrap
-                text: controller.event
+                text: controller.lastEvent
                 opacity: 0.8
             }
         }

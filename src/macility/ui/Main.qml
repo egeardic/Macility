@@ -107,6 +107,7 @@ ApplicationWindow {
                         Layout.fillWidth: true
                         objectName: "activeTool-" + modelData.index
                         text: modelData.name
+                        showToolIcon: true
                         highlighted: window.page === "module" && registry.selectedIndex === modelData.index
                         onClicked: window.openModule(modelData.index)
                     }

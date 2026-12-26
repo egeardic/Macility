@@ -1,6 +1,7 @@
 import QtQuick
 import QtQuick.Controls
 import QtQuick.Layouts
+import "../../ui"
 
 ScrollView {
     id: view
@@ -16,15 +17,9 @@ ScrollView {
     ColumnLayout {
         width: view.availableWidth
         spacing: 14
-        RowLayout {
-            Layout.fillWidth: true
-            Layout.margins: 24
-            Layout.bottomMargin: 0
-            ColumnLayout {
-                Layout.fillWidth: true
-                Label { text: "System Monitor"; font.pixelSize: 28; font.bold: true }
-                Label { text: view.controller.status; opacity: 0.7; wrapMode: Text.Wrap; Layout.fillWidth: true }
-            }
+        ToolHeading {
+            title: "System Monitor"
+            subtitle: view.controller.status
             Switch {
                 objectName: "systemMonitoring"
                 text: "Monitoring"
