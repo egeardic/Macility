@@ -1,5 +1,10 @@
 # Changelog
 
+## Unreleased
+
+- Bundle third-party notices in the macOS app and verify their contents before packaging the ZIP.
+- Prepare the Qt 6.12.1 sources as a separate release artifact and check all five archives against upstream checksums.
+
 ## 0.1.15 (2026-12-26)
 
 - Add Battery Monitor with live charge percentage, charging status, macOS time estimates and independent monitoring controls.

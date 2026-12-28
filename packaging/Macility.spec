@@ -11,7 +11,8 @@ analysis = Analysis(
     pathex=[str(root / "src")],
     binaries=[],
     datas=collect_data_files("macility", includes=["**/*.qml", "assets/*.png"])
-    + copy_metadata("macility"),
+    + copy_metadata("macility")
+    + [(str(root / "build/release/ThirdPartyNotices.txt"), ".")],
     hiddenimports=collect_submodules("macility.modules"),
     hookspath=[str(root / "packaging/hooks")],
     runtime_hooks=[],

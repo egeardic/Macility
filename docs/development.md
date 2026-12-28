@@ -45,8 +45,9 @@ To add a utility, follow the [module lifecycle contract](modules.md). Each utili
 Install the release dependencies and run the packaging script:
 
 ```sh
-.venv/bin/python -m pip install -e '.[dev,release]'
+.venv/bin/python -m pip install -e '.[dev,release]' 'PySide6-Essentials==6.12.1'
 ./scripts/build-release.sh
+sh scripts/qt-sources.sh
 ```
 
 Macility uses PySide6-Essentials for its Qt runtime. The release-specific QML hook in `packaging/hooks/hook-PySide6.QtQml.py` retains the QML families, macOS control style and fallbacks needed by the current interface. When adding a module that imports extra Qt components, update the hook and dependencies as needed, then rebuild and smoke-test the frozen application. A fresh release environment avoids installing unused Qt add-ons.
@@ -55,6 +56,14 @@ PyInstaller creates `dist/release/Macility.app` with the Python runtime and Qt d
 
 GitHub Actions runs lint and tests on pushes and pull requests. The release build workflow runs on request or for version tags and uploads the ZIP as a workflow artifact. Once a release is verified and published, its ZIP must be attached to the corresponding GitHub Release so the update checker can find it. Version tags use the format `v0.1.7`.
 
-Before public binary distribution, verify standalone behavior on the target architecture, review Developer ID signing and notarization, and include the applicable third-party license notices and redistribution requirements. PySide6/Qt, PyBookLid and other dependencies retain their own licensing terms; the Macility source license applies to Macility's own work.
+The release script generates `Contents/Resources/ThirdPartyNotices.txt` from the interpreter, installed wheels and [bundled notices](../packaging/licenses/). It compares the packaged file byte for byte before archiving.
+
+### Qt sources and notices
+
+The ARM64 audit covered Qt Base (Core, GUI, Widgets, Network, DBus and OpenGL), Qt Declarative (QML, Quick, Controls and Labs), SVG, Image Formats and the PySide/Shiboken bindings. The [Qt notices](../packaging/licenses/Qt-6.12.1.txt) include optional components from those modules. To update them, inspect the actual frameworks and plugins under `Contents/Frameworks/PySide6/Qt`, review each source module's `qt_attribution.json` entries and preserve their copyright and license texts. Update the version check, release dependency, source paths and checksums together.
+
+The source script checks the five upstream archives against [Qt's SHA-256 values](../packaging/licenses/Qt-6.12.1-SHA256SUMS) in `dist/qt-sources/`. The workflow stores them in the separate `Macility-Qt-sources` artifact. Attach that ZIP alongside the app ZIP on the matching public release and verify both downloads. Retain any patches and build instructions needed for the distributed libraries. See [Qt's LGPL guidance](https://www.qt.io/development/open-source-lgpl-obligations).
+
+Local builds use ad-hoc signing. For public Developer ID builds, check for a valid Developer ID Application identity with `security find-identity -v -p codesigning`. Sign the app and nested code with the hardened runtime and a secure timestamp, submit the archive with `notarytool`, staple the accepted ticket to the app, then recreate and verify the ZIP. See [Apple's notarization guide](https://developer.apple.com/documentation/security/notarizing-macos-software-before-distribution).
 
 Increment the patch version in `pyproject.toml` when preparing each commit. Keep the current version during uncommitted iterations, accumulate changes under Unreleased in [CHANGELOG.md](../CHANGELOG.md), and assign that entry the new version at commit time.

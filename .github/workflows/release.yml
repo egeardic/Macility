@@ -17,11 +17,18 @@ jobs:
         with:
           python-version: "3.12"
       - run: python -m venv .venv
-      - run: .venv/bin/python -m pip install -e '.[dev,release]'
+      - run: .venv/bin/python -m pip install -e '.[dev,release]' 'PySide6-Essentials==6.12.1'
       - run: .venv/bin/python -m pytest
         env:
           QT_QPA_PLATFORM: offscreen
       - run: ./scripts/build-release.sh
+      - run: sh scripts/qt-sources.sh
+      - uses: actions/upload-artifact@v7
+        with:
+          name: Macility-Qt-sources
+          path: dist/qt-sources/
+          if-no-files-found: error
+          compression-level: 0
       - uses: actions/upload-artifact@v7
         with:
           name: Macility-macOS
