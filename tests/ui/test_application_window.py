@@ -21,6 +21,7 @@ from macility.core.startup import LoginStartup
 from macility.core.updates import UpdateChecker
 from macility.main import verify_views
 from macility.modules.battery_monitor.metrics import Battery
+from macility.modules.network_monitor.metrics import Counters
 from macility.modules.system_monitor.metrics import Snapshot
 
 
@@ -51,7 +52,10 @@ def test_window_and_login_setting(tmp_path):
 
 
 def exercise_window(qt_app, tmp_path):
-    registry = ModuleRegistry(discover(), tmp_path)
+    definitions = discover()
+    registry = ModuleRegistry(definitions, tmp_path)
+    indices = {module.identifier: index for index, module in enumerate(definitions)}
+    system_index = indices["system_monitor"]
     startup = LoginStartup(tmp_path / "login.plist", ["macility"])
     settings = AppSettings(tmp_path / "app.json", qt_app.styleHints())
     diagnostics = Diagnostics(tmp_path / "logs")
@@ -75,10 +79,10 @@ def exercise_window(qt_app, tmp_path):
         assert QMetaObject.invokeMethod(category, "clicked")
         assert window.property("category") == "System"
         assert visual_child(window.contentItem(), "activeTool-0") is None
-        assert visual_child(window.contentItem(), "activeTool-2") is None
+        assert visual_child(window.contentItem(), f"activeTool-{system_index}") is None
         module = visual_child(window.contentItem(), "catalogueTool")
         assert QMetaObject.invokeMethod(module, "clicked")
-        assert registry.selectedIndex == 2
+        assert registry.selectedIndex == system_index
         monitoring = window.findChild(QObject, "systemMonitoring")
         assert monitoring is not None
         assert window.findChild(QObject, "cpuMetric").property("value") == -1
@@ -92,19 +96,19 @@ def exercise_window(qt_app, tmp_path):
         assert monitoring.setProperty("checked", True)
         assert QMetaObject.invokeMethod(monitoring, "toggled")
         assert visual_child(window.contentItem(), "activeTool-0") is None
-        active = visual_child(window.contentItem(), "activeTool-2")
+        active = visual_child(window.contentItem(), f"activeTool-{system_index}")
         assert active.property("text") == "System Monitor"
         assert QMetaObject.invokeMethod(window.findChild(QObject, "settingsNavigation"), "clicked")
         assert QMetaObject.invokeMethod(active, "clicked")
         QTest.qWait(20)
-        assert registry.selectedIndex == 2
+        assert registry.selectedIndex == system_index
         monitoring = window.findChild(QObject, "systemMonitoring")
         assert monitoring.setProperty("checked", False)
         assert QMetaObject.invokeMethod(monitoring, "toggled")
         assert not monitor.running
         assert window.findChild(QObject, "activeToolsRepeater").property("count") == 0
         QTest.qWait(20)
-        assert visual_child(window.contentItem(), "activeTool-2") is None
+        assert visual_child(window.contentItem(), f"activeTool-{system_index}") is None
         assert window.property("page") == "module"
         assert window.findChild(QObject, "systemMonitoring") is not None
         heading = heading_position(window)
@@ -158,6 +162,26 @@ def exercise_window(qt_app, tmp_path):
         assert QMetaObject.invokeMethod(switch, "toggled")
         assert charge.property("text") == "—"
         assert not battery.running
+        window.openModule(indices["network_monitor"])
+        assert heading_position(window) == heading
+        network = registry.controller
+        network.reader = Mock(side_effect=[
+            Counters("en0", "Wi-Fi", 200, 100),
+            Counters("en0", "Wi-Fi", 4200, 600),
+            Counters("en0", "Wi-Fi", 6200, 800),
+        ])
+        network.clock = Mock(side_effect=[0, 2, 4])
+        toggle = window.findChild(QObject, "networkMonitoring")
+        assert QMetaObject.invokeMethod(toggle, "click")
+        assert network.running
+        assert window.findChild(QObject, "networkConnection").property("text") == "Wi-Fi · en0"
+        network.poll()
+        network.poll()
+        assert window.findChild(QObject, "downloadRate").property("reading") == "1.0 kB/s"
+        assert window.findChild(QObject, "uploadRate").property("reading") == "100 B/s"
+        assert window.findChild(QObject, "networkChart").property("maximum") == 2000
+        assert QMetaObject.invokeMethod(toggle, "click")
+        assert not network.running
         window.openModule(1)
         assert heading_position(window) == heading
         assert window.findChild(QObject, "thresholdEditor") is not None

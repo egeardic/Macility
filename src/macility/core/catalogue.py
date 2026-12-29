@@ -5,6 +5,7 @@ CATEGORIES = ("All Tools", "System", "Productivity", "Devices", "Automation")
 ROADMAP = (
     ("system_monitor", "System Monitor", "System", "CPU, memory and temperatures"),
     ("battery_monitor", "Battery Monitor", "System", "Charge, app energy use and Low Power Mode"),
+    ("network_monitor", "Network Monitor", "System", "Connection and live traffic speeds"),
     ("display_tools", "Display Tools", "Devices", "Brightness and display automation"),
     ("clipboard", "Clipboard", "Productivity", "Searchable local clipboard history"),
     ("window_manager", "Window Manager", "Productivity", "Window positions and layouts"),

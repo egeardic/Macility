@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Add Network Monitor with the primary connection, live download and upload rates, and two minutes of local traffic history.
+
 - Bundle third-party notices in the macOS app and verify their contents before packaging the ZIP.
 - Prepare the Qt 6.12.1 sources as a separate release artifact and check all five archives against upstream checksums.
 

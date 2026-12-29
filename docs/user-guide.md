@@ -14,6 +14,12 @@ Open **System Monitor** and enable monitoring to view overall and individual CPU
 
 The gauge arcs fill to the current reading and show Low, Medium or High. Usage gauges use 40% and 75% boundaries. Temperature gauges use 60°C and 80°C boundaries as visual indicators. Hover over an arc to see its ranges. Each chart retains the most recent 60 samples in memory. Choose a refresh interval from one to ten seconds; changing the interval clears history so the time scale remains consistent. Under **Display settings**, choose the dashboard cards and menu bar statistic. Drag the horizontal handle centered at the top of a card onto another card to move it to that position. Other cards slide into the preview arrangement while dragging; release to save the order. Preferences, including the card order, are restored when Macility launches. Disabling monitoring clears history, releases hardware resources and restores the standard menu bar icon.
 
+## Network Monitor
+
+Open **System → Network Monitor** and turn on **Monitoring**. The first rates appear after about two seconds. Download and upload show bytes per second on the primary macOS interface, including local traffic. For example, 1 MB/s means one million bytes transferred per second. These rates measure current activity, so an idle connection can show zero.
+
+The graph keeps the latest 60 readings in memory, about two minutes. Both lines use the same scale. Peak is the highest rate in either direction during that window. Switching interfaces, losing the connection or waking after a long pause starts a fresh graph. Turning monitoring off stops sampling and clears the graph. Macility saves only your monitoring preference.
+
 ## Battery Monitor
 
 Open **System → Battery Monitor** and turn on **Monitoring**. Macility reads the built-in battery immediately and every 30 seconds while enabled. The dashboard shows the charge percentage and whether the battery is charging, discharging, fully charged or plugged in without charging. macOS may omit time estimates while it recalculates them. Macs without an internal battery show a detection message.

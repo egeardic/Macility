@@ -7,13 +7,14 @@ Rectangle {
     readonly property bool battery: toolName === "Battery Monitor"
     readonly property bool system: toolName === "System Monitor"
     readonly property bool lid: toolName === "Lid Automation"
-    visible: battery || system || lid
+    readonly property bool network: toolName === "Network Monitor"
+    visible: battery || system || lid || network
     implicitWidth: size
     implicitHeight: size
     radius: size * 0.25
     gradient: Gradient {
-        GradientStop { position: 0; color: tile.battery ? "#39ce74" : tile.system ? "#469dfa" : "#a487f5" }
-        GradientStop { position: 1; color: tile.battery ? "#129553" : tile.system ? "#1663d6" : "#7044cd" }
+        GradientStop { position: 0; color: tile.network ? "#27ccd4" : tile.battery ? "#39ce74" : tile.system ? "#469dfa" : "#a487f5" }
+        GradientStop { position: 1; color: tile.network ? "#00859e" : tile.battery ? "#129553" : tile.system ? "#1663d6" : "#7044cd" }
     }
 
     // Scale the artwork with the tile in both the sidebar and large headings.
@@ -50,6 +51,23 @@ Rectangle {
             x: 4; y: 23; width: 24; height: 2
             radius: 1
             color: "white"
+        }
+        Canvas {
+            visible: tile.network
+            anchors.fill: parent
+            onPaint: {
+                const ctx = getContext("2d")
+                ctx.strokeStyle = "white"
+                ctx.lineWidth = 2.4
+                ctx.lineCap = "round"
+                ctx.lineJoin = "round"
+                ctx.beginPath()
+                ctx.moveTo(11, 7); ctx.lineTo(11, 23)
+                ctx.moveTo(6, 18); ctx.lineTo(11, 23); ctx.lineTo(16, 18)
+                ctx.moveTo(21, 25); ctx.lineTo(21, 9)
+                ctx.moveTo(16, 14); ctx.lineTo(21, 9); ctx.lineTo(26, 14)
+                ctx.stroke()
+            }
         }
         Row {
             visible: tile.system

@@ -8,12 +8,13 @@ from PySide6.QtCore import QProcess
 from macility.core import modules
 from macility.modules.battery_monitor import MODULE as BATTERY_MONITOR
 from macility.modules.lid_automation import MODULE
+from macility.modules.network_monitor import MODULE as NETWORK_MONITOR
 from macility.modules.system_monitor import MODULE as SYSTEM_MONITOR
 from macility.modules.system_monitor.metrics import Snapshot
 
 
 def test_discover(monkeypatch):
-    assert modules.discover() == [BATTERY_MONITOR, MODULE, SYSTEM_MONITOR]
+    assert modules.discover() == [BATTERY_MONITOR, MODULE, NETWORK_MONITOR, SYSTEM_MONITOR]
     monkeypatch.setattr(modules, "iter_modules", lambda _: [
         SimpleNamespace(ispkg=False, name="ordinary_file"),
         SimpleNamespace(ispkg=True, name="lid_automation"),
@@ -34,7 +35,7 @@ def test_registry(qt_app, tmp_path):
     ]
     assert registry.categories == ["All Tools", "System", "Productivity", "Devices", "Automation"]
     all_tools = registry.tools("All Tools")
-    assert len(all_tools) == 11
+    assert len(all_tools) == 12
     assert [entry["index"] for entry in registry.tools("Automation")] == [-1, 0, 1]
     assert all(entry["index"] == -1 for entry in registry.tools("System"))
     assert registry.selectedIndex == 0

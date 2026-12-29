@@ -227,7 +227,15 @@ ScrollView {
                         }
                     }
                 }
-                HistoryChart { metric: "cpuTemperature"; secondMetric: "gpuTemperature"; accent: "#e78c46"; secondAccent: "#25a78b"; maximum: 125 }
+                HistoryChart {
+                    samples: view.controller.samples
+                    gridColor: view.palette.mid
+                    metric: "cpuTemperature"
+                    secondMetric: "gpuTemperature"
+                    accent: "#e78c46"
+                    secondAccent: "#25a78b"
+                    maximum: 125
+                }
                 Label { text: "Hottest available sensor · CPU / GPU"; opacity: 0.7; wrapMode: Text.Wrap; Layout.fillWidth: true; font.pixelSize: 11 }
                 Label {
                     visible: view.controller.running && view.details.cpuTemperature < 0 && view.details.gpuTemperature < 0
@@ -404,7 +412,12 @@ ScrollView {
             reading: metricCard.value
             displayValue: view.percent(reading)
         }
-        HistoryChart { metric: metricCard.metric; accent: metricCard.accent }
+        HistoryChart {
+            samples: view.controller.samples
+            gridColor: view.palette.mid
+            metric: metricCard.metric
+            accent: metricCard.accent
+        }
         Label { text: metricCard.detail; opacity: 0.7; wrapMode: Text.Wrap; Layout.fillWidth: true }
         ColumnLayout { id: extraLayout; Layout.fillWidth: true; spacing: 6 }
     }
@@ -510,47 +523,5 @@ ScrollView {
         Layout.fillWidth: true
         Label { text: title; opacity: 0.7; Layout.fillWidth: true; font.pixelSize: 12 }
         Label { text: value; color: valueColor; font.pixelSize: 12; wrapMode: Text.Wrap }
-    }
-    component HistoryChart: Canvas {
-        id: chart
-        required property string metric
-        required property color accent
-        property string secondMetric: ""
-        property color secondAccent: "transparent"
-        property real maximum: 100
-        property var samples: view.controller.samples
-        Layout.fillWidth: true
-        Layout.preferredHeight: 64
-        onSamplesChanged: requestPaint()
-        onWidthChanged: requestPaint()
-        onHeightChanged: requestPaint()
-        onPaint: {
-            var ctx = getContext("2d")
-            ctx.clearRect(0, 0, width, height)
-            ctx.strokeStyle = view.palette.mid
-            ctx.globalAlpha = 0.35
-            for (var level = 0; level <= 4; level++) {
-                ctx.beginPath(); ctx.moveTo(0, level * height / 4); ctx.lineTo(width, level * height / 4); ctx.stroke()
-            }
-            ctx.globalAlpha = 1
-            function drawSeries(key, color) {
-                ctx.beginPath()
-                ctx.strokeStyle = color
-                ctx.lineWidth = 2
-                var connected = false
-                for (var i = 0; i < samples.length; i++) {
-                    var value = samples[i][key]
-                    if (value < 0) { connected = false; continue }
-                    var x = (60 - samples.length + i) * width / 59
-                    var y = 2 + (height - 4) * (1 - Math.min(maximum, value) / maximum)
-                    if (connected) ctx.lineTo(x, y)
-                    else ctx.moveTo(x, y)
-                    connected = true
-                }
-                ctx.stroke()
-            }
-            drawSeries(metric, accent)
-            if (secondMetric !== "") drawSeries(secondMetric, secondAccent)
-        }
     }
 }
